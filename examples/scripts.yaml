@@ -1,0 +1,93 @@
+# 示例：洗衣机 / 干衣机“选程序 + 启动”脚本
+# 使用前把 <WASHER_DEVICE_ID> / <DRYER_DEVICE_ID> 换成你自己的设备 ID（设备详情页可见，全小写）。
+# 设备 ID 属于个人信息，请勿提交到仓库。
+
+washer_start:
+  alias: 洗衣机-按程序启动
+  fields:
+    program:
+      name: 洗衣程序
+      default: 速洗
+      selector:
+        select:
+          options: [一键智洗, 棉麻, 化纤, 羽绒, 衬衣, 轻柔, 羊毛, 牛仔, 内衣, 速洗, 大物, 摇篮柔洗, 爱婴洗, 即时洗, 漂+脱, 单脱水, 顽渍洗, 冲锋衣, 除菌螨, 混合]
+  sequence:
+    - action: haier.start_program
+      data:
+        device_id: "<WASHER_DEVICE_ID>"
+        program: "{{ program }}"
+      response_variable: res
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ not res.ok }}"
+          sequence:
+            - action: persistent_notification.create
+              data:
+                title: 洗衣机启动失败
+                message: "{{ res.error }}"
+            - stop: 启动失败
+    - delay: "00:00:12"
+    - variables:
+        phase: "{{ states('sensor.' ~ '<WASHER_DEVICE_ID>' ~ '_cyclephase') }}"
+        prog: "{{ states('sensor.' ~ '<WASHER_DEVICE_ID>' ~ '_unifiedprogramsettings') }}"
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ prog == program and phase not in ['待机/未启动'] }}"
+          sequence:
+            - action: persistent_notification.create
+              data:
+                title: 洗衣已开始
+                message: "程序：{{ prog }}｜阶段：{{ phase }}"
+      default:
+        - action: persistent_notification.create
+          data:
+            title: 洗衣机启动异常
+            message: "程序={{ prog }}｜请求={{ program }}｜阶段={{ phase }}"
+  mode: single
+
+dryer_start:
+  alias: 干衣机-按程序启动
+  fields:
+    program:
+      name: 烘干程序
+      default: 混合
+      selector:
+        select:
+          options: [混合, 棉麻, 化纤, 羽绒, 衬衣, 童装, 超柔, 羊毛, 牛仔, 空气洗, 内衣, 速烘, 大物, 运动服, 丝绸, 毛巾, 户外, 夜间烘, 静筒烘, 定时烘, 在线烘, 冲锋衣, 绒毯, 一键智烘, 浴巾, 校服, 家纺, 除菌螨, 暖衣, 晒被]
+  sequence:
+    - action: haier.start_program
+      data:
+        device_id: "<DRYER_DEVICE_ID>"
+        program: "{{ program }}"
+      response_variable: res
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ not res.ok }}"
+          sequence:
+            - action: persistent_notification.create
+              data:
+                title: 干衣机启动失败
+                message: "{{ res.error }}"
+            - stop: 启动失败
+    - delay: "00:00:12"
+    - variables:
+        phase: "{{ states('sensor.' ~ '<DRYER_DEVICE_ID>' ~ '_cyclephase') }}"
+        prog: "{{ states('sensor.' ~ '<DRYER_DEVICE_ID>' ~ '_unifiedprogramsettings') }}"
+    - choose:
+        - conditions:
+            - condition: template
+              value_template: "{{ prog == program and phase not in ['待机状态'] }}"
+          sequence:
+            - action: persistent_notification.create
+              data:
+                title: 干衣已开始
+                message: "程序：{{ prog }}｜阶段：{{ phase }}"
+      default:
+        - action: persistent_notification.create
+          data:
+            title: 干衣机启动异常
+            message: "程序={{ prog }}｜请求={{ program }}｜阶段={{ phase }}"
+  mode: single
