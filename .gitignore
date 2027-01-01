@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.log
+*.tar.gz
+.DS_Store
+Thumbs.db
+secrets.yaml
+*.bak
+backup/
+tools/
+hosts.bak-*
