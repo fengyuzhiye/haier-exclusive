@@ -1,0 +1,25 @@
+Haier Exclusive (海尔专属)
+Copyright 2027 the Haier Exclusive contributors
+
+This product is a derivative work based on:
+
+  banto6/haier
+  https://github.com/banto6/haier
+  Copyright the banto6/haier contributors
+  Licensed under the Apache License, Version 2.0
+
+Upstream baseline: banto6/haier v1.2.0
+
+Modifications made by this fork (summary):
+  1. Expose the read-only List attribute `unifiedProgramSettings` as a Select entity,
+     allowing the wash/dry program to be changed from Home Assistant.
+  2. Add the `haier.start_program` service: resolve the program id from the device's
+     own digital model, guard against a busy device, power the device on, write the
+     program, verify it by reading it back, then start via `runningMode=1`.
+  3. Add the `haier.raw_command` debug service.
+  4. Filter out firmware-unsupported programs for dryer models (GA series).
+  5. Add `[OBS]` structured trace logging on the command/状态 paths.
+  6. Ship helper scripts for washer/dryer start with verification and notifications.
+
+All upstream copyright, patent, trademark and attribution notices are retained.
+See LICENSE for the full Apache License 2.0 text.
