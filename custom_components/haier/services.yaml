@@ -1,0 +1,33 @@
+raw_command:
+  name: 下发原始命令
+  description: 向设备下发任意属性（调试/二次开发用）。
+  fields:
+    device_id:
+      name: 设备ID
+      description: 设备详情页中的 device_id（全小写）
+      required: true
+      selector:
+        text:
+    attributes:
+      name: 属性
+      description: 要下发的属性键值对，例如 {"unifiedProgramSettings": "56"}
+      required: true
+      selector:
+        object:
+
+start_program:
+  name: 按程序启动
+  description: 解析程序编号、确保开机待机、写入程序、回读校验后启动。
+  fields:
+    device_id:
+      name: 设备ID
+      description: 设备详情页中的 device_id（全小写）
+      required: true
+      selector:
+        text:
+    program:
+      name: 程序名称
+      description: 程序中文名，例如 速洗 / 混合 / 一键智洗
+      required: true
+      selector:
+        text:
