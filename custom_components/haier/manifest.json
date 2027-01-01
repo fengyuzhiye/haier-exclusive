@@ -2,14 +2,14 @@
   "domain": "haier",
   "name": "Haier Exclusive",
   "codeowners": [
-    "@banto6"
+    "@fengyuzhiye"
   ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/fengyuzhiye/haier-exclusive",
   "integration_type": "hub",
-  "iot_class": "cloud_polling",
+  "iot_class": "cloud_push",
   "issue_tracker": "https://github.com/fengyuzhiye/haier-exclusive/issues",
   "requirements": [],
-  "version": "1.2.0-fork.3"
+  "version": "1.2.0-fork.4"
 }
