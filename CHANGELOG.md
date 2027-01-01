@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0-fork.4 — 2027-01-02
+
+### Changed
+- `codeowners` 指向 fork 维护者 (`@fengyuzhiye`)，不再沿用上游作者。
+- `iot_class` 由 `cloud_polling` 更正为 **`cloud_push`**：
+  设备数据经海尔云端 WebSocket（`/userag`）推送下发，仅 60 秒心跳保活，
+  不存在定时轮询（仅燃气热水器 `JSQ30-16R3BWU1` 需要定期强制刷新）。
+
 ## 1.2.0-fork.3 — 2027-01-02
 
 ### Added
