@@ -1,0 +1,76 @@
+# 洗衣烘干仪表盘示例（Lovelace storage 模式）
+# 用法：仪表盘 → 编辑 → 原始配置编辑器，替换 <WASHER_DEVICE_ID> / <DRYER_DEVICE_ID> 后粘贴。
+# 需要配套脚本（见 examples/scripts.yaml 或 README 的服务说明）。
+
+title: 洗衣烘干
+views:
+  - title: 洗衣烘干
+    path: laundry
+    icon: mdi:washing-machine
+    cards:
+      - type: entities
+        title: 洗衣机
+        state_color: true
+        entities:
+          - entity: select.<WASHER_DEVICE_ID>_unifiedprogramsettings_sel
+            name: 选择程序
+          - entity: sensor.<WASHER_DEVICE_ID>_unifiedprogramsettings
+            name: 实际程序
+          - entity: sensor.<WASHER_DEVICE_ID>_cyclephase
+            name: 当前阶段
+          - entity: sensor.<WASHER_DEVICE_ID>_remainingtimehh
+            name: 剩余小时
+          - entity: sensor.<WASHER_DEVICE_ID>_remainingtimemm
+            name: 剩余分钟
+          - entity: sensor.<WASHER_DEVICE_ID>_currentwaterused
+            name: 本次用水(L)
+          - entity: sensor.<WASHER_DEVICE_ID>_message
+            name: 提示
+          - entity: switch.<WASHER_DEVICE_ID>_onoffstatus
+            name: 电源
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: 启动洗衣机
+            icon: mdi:play-circle
+            tap_action:
+              action: perform-action
+              perform_action: script.washer_start_selected
+          - type: button
+            name: 停止
+            icon: mdi:stop-circle
+            tap_action:
+              action: perform-action
+              perform_action: switch.turn_off
+              target:
+                entity_id: switch.<WASHER_DEVICE_ID>_onoffstatus
+      - type: entities
+        title: 干衣机
+        state_color: true
+        entities:
+          - entity: select.<DRYER_DEVICE_ID>_unifiedprogramsettings_sel
+            name: 选择程序
+          - entity: sensor.<DRYER_DEVICE_ID>_unifiedprogramsettings
+            name: 实际程序
+          - entity: sensor.<DRYER_DEVICE_ID>_cyclephase
+            name: 当前阶段
+          - entity: sensor.<DRYER_DEVICE_ID>_message
+            name: 提示
+          - entity: switch.<DRYER_DEVICE_ID>_onoffstatus
+            name: 电源
+      - type: horizontal-stack
+        cards:
+          - type: button
+            name: 启动干衣机
+            icon: mdi:play-circle
+            tap_action:
+              action: perform-action
+              perform_action: script.dryer_start_selected
+          - type: button
+            name: 停止
+            icon: mdi:stop-circle
+            tap_action:
+              action: perform-action
+              perform_action: switch.turn_off
+              target:
+                entity_id: switch.<DRYER_DEVICE_ID>_onoffstatus
