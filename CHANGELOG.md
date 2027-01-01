@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.2.0-fork.3 — 2027-01-02
+
+### Added
+- 品牌资产 `custom_components/haier/brand/`：`icon.png` (256×256)、`icon@2x.png` (512×512)、`logo.png`。
+  用于 Home Assistant 本地品牌图标（HACS 默认目录审核要求）。
+
+## 1.2.0-fork.2 — 2027-01-01
+
+### Changed
+- 程序下拉选择增加**乐观更新**：设备关机时写入会被忽略，现在界面仍保留用户选择，
+  避免“选完弹回旧程序、启动时跑错程序”。
+
 ## 1.2.0-fork.1 — 2027-01-01
 
 基于上游 **banto6/haier v1.2.0**（Apache-2.0）。
