@@ -115,6 +115,12 @@ class HaierSelect(HaierAbstractEntity, SelectEntity):
                 attributes))
             _trace_debug('select_option_async {} option={} mapped={}'.format(self._attr_unique_id, option, mapped_value))
             self._send_command(attributes)
+
+            # 程序选择：设备关机时会忽略写入，但界面仍应保留用户选择，
+            # 否则“选完弹回旧程序”，启动时就会跑错程序。
+            if 'unifiedProgramSettings' in attributes:
+                self._attr_current_option = option
+                self.async_write_ha_state()
         except Exception as ex:
             _trace_debug('select_option_async_error {} option={} error={}'.format(
                 self._attr_unique_id, option, repr(ex)
