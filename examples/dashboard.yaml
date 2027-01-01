@@ -1,13 +1,24 @@
-# 洗衣烘干仪表盘示例（Lovelace storage 模式）
+# 洗衣烘干仪表盘示例（两个页签 + 文字进度条）
 # 用法：仪表盘 → 编辑 → 原始配置编辑器，替换 <WASHER_DEVICE_ID> / <DRYER_DEVICE_ID> 后粘贴。
-# 需要配套脚本（见 examples/scripts.yaml 或 README 的服务说明）。
+# 依赖：input_number.washer_total_minutes / washer_started_ts / dryer_total_minutes / dryer_started_ts
+#       以及模板传感器 sensor.xi_yi_ji_jin_du / sensor.gan_yi_ji_jin_du（见 README）。
 
 title: 洗衣烘干
 views:
-  - title: 洗衣烘干
-    path: laundry
+  - title: 洗衣机
+    path: washer
     icon: mdi:washing-machine
     cards:
+      - type: markdown
+        content: |
+          {% set pct = states('sensor.xi_yi_ji_jin_du') | int(0) %}
+          {% set full = (pct / 10) | round(0, 'floor') | int %}
+          {% set rem = states('sensor.<WASHER_DEVICE_ID>_remainingtimehh') | int(0) * 60 + states('sensor.<WASHER_DEVICE_ID>_remainingtimemm') | int(0) %}
+          {% set phase = states('sensor.<WASHER_DEVICE_ID>_cyclephase') %}
+          ### 洗衣机
+          {% if phase in ['待机/未启动', 'unknown', 'unavailable'] %}**待机中**
+          {{ '░' * 10 }}{% else %}**{{ pct }}%** ｜ 剩余 **{{ rem }}** 分钟 ｜ {{ phase }}
+          {{ '█' * full }}{{ '░' * (10 - full) }}{% endif %}
       - type: entities
         title: 洗衣机
         state_color: true
@@ -44,6 +55,21 @@ views:
               perform_action: switch.turn_off
               target:
                 entity_id: switch.<WASHER_DEVICE_ID>_onoffstatus
+
+  - title: 干衣机
+    path: dryer
+    icon: mdi:tumble-dryer
+    cards:
+      - type: markdown
+        content: |
+          {% set pct = states('sensor.gan_yi_ji_jin_du') | int(0) %}
+          {% set full = (pct / 10) | round(0, 'floor') | int %}
+          {% set rem = states('sensor.<DRYER_DEVICE_ID>_remainingdrytime') | int(0) %}
+          {% set phase = states('sensor.<DRYER_DEVICE_ID>_cyclephase') %}
+          ### 干衣机
+          {% if phase in ['待机状态', 'unknown', 'unavailable'] %}**待机中**
+          {{ '░' * 10 }}{% else %}**{{ pct }}%** ｜ 剩余 **{{ rem }}** 分钟 ｜ {{ phase }}
+          {{ '█' * full }}{{ '░' * (10 - full) }}{% endif %}
       - type: entities
         title: 干衣机
         state_color: true
@@ -54,6 +80,8 @@ views:
             name: 实际程序
           - entity: sensor.<DRYER_DEVICE_ID>_cyclephase
             name: 当前阶段
+          - entity: sensor.<DRYER_DEVICE_ID>_remainingdrytime
+            name: 剩余烘干(分钟)
           - entity: sensor.<DRYER_DEVICE_ID>_message
             name: 提示
           - entity: switch.<DRYER_DEVICE_ID>_onoffstatus
